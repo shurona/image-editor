@@ -6,6 +6,7 @@ interface Props {
   selectionCount: number;
   onClearSelections: () => void;
   onInpaint: () => void;
+  onApply: () => void;
   onDownload: () => void;
   hasProcessed: boolean;
   loading: boolean;
@@ -18,6 +19,7 @@ export function Toolbar({
   selectionCount,
   onClearSelections,
   onInpaint,
+  onApply,
   onDownload,
   hasProcessed,
   loading,
@@ -60,6 +62,9 @@ export function Toolbar({
 
       {hasProcessed && (
         <div className="toolbar-group">
+          <button className="apply" onClick={onApply}>
+            적용
+          </button>
           <button className="primary" onClick={onDownload}>
             다운로드
           </button>

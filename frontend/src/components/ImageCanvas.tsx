@@ -70,7 +70,6 @@ export function ImageCanvas({
       height={canvasHeight}
       style={{
         cursor: selectionEnabled ? 'crosshair' : 'default',
-        maxWidth: '100%',
         filter: showBrightnessPreview ? `brightness(${brightnessFactor})` : undefined,
       }}
       onMouseDown={onMouseDown}

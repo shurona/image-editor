@@ -13,6 +13,8 @@ export interface UploadResponse {
 export type EditorMode = 'select' | 'brightness';
 
 export interface AppState {
+  originalId: string | null;
+  originalUrl: string | null;
   imageId: string | null;
   imageUrl: string | null;
   processedId: string | null;
@@ -28,6 +30,7 @@ export interface AppState {
 export type AppAction =
   | { type: 'SET_IMAGE'; imageId: string; imageUrl: string }
   | { type: 'SET_PROCESSED'; imageId: string; imageUrl: string }
+  | { type: 'APPLY_PROCESSED' }
   | { type: 'CLEAR_PROCESSED' }
   | { type: 'ADD_SELECTION'; selection: Selection }
   | { type: 'SET_CURRENT_SELECTION'; selection: Selection | null }

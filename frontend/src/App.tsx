@@ -11,6 +11,8 @@ import type { AppAction, AppState, Selection } from './types';
 import './App.css';
 
 const initialState: AppState = {
+  originalId: null,
+  originalUrl: null,
   imageId: null,
   imageUrl: null,
   processedId: null,
@@ -26,9 +28,26 @@ const initialState: AppState = {
 function reducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_IMAGE':
-      return { ...initialState, imageId: action.imageId, imageUrl: action.imageUrl };
+      return {
+        ...initialState,
+        originalId: action.imageId,
+        originalUrl: action.imageUrl,
+        imageId: action.imageId,
+        imageUrl: action.imageUrl,
+      };
     case 'SET_PROCESSED':
       return { ...state, processedId: action.imageId, processedUrl: action.imageUrl, loading: false };
+    case 'APPLY_PROCESSED':
+      if (!state.processedId || !state.processedUrl) return state;
+      return {
+        ...state,
+        imageId: state.processedId,
+        imageUrl: state.processedUrl,
+        processedId: null,
+        processedUrl: null,
+        selections: [],
+        brightnessFactor: 1.0,
+      };
     case 'CLEAR_PROCESSED':
       return { ...state, processedId: null, processedUrl: null };
     case 'ADD_SELECTION':
@@ -40,7 +59,7 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'CLEAR_SELECTIONS':
       return { ...state, selections: [], processedId: null, processedUrl: null };
     case 'SET_MODE':
-      return { ...state, mode: action.mode, processedId: null, processedUrl: null, selections: [], brightnessFactor: 1.0 };
+      return { ...state, mode: action.mode, selections: [], brightnessFactor: 1.0, processedId: null, processedUrl: null };
     case 'SET_BRIGHTNESS':
       return { ...state, brightnessFactor: action.factor };
     case 'SET_LOADING':
@@ -100,6 +119,10 @@ function App() {
     }
   }, [state.imageId, state.selections, scaleFactor]);
 
+  const handleApply = useCallback(() => {
+    dispatch({ type: 'APPLY_PROCESSED' });
+  }, []);
+
   const handleBrightnessChange = useCallback((factor: number) => {
     dispatch({ type: 'SET_BRIGHTNESS', factor });
   }, []);
@@ -158,6 +181,7 @@ function App() {
             selectionCount={state.selections.length}
             onClearSelections={() => dispatch({ type: 'CLEAR_SELECTIONS' })}
             onInpaint={handleInpaint}
+            onApply={handleApply}
             onDownload={handleDownload}
             hasProcessed={!!state.processedId}
             loading={state.loading}
@@ -192,7 +216,7 @@ function App() {
 
           {state.processedUrl && state.imageUrl && (
             <ImagePreview
-              originalUrl={state.imageUrl}
+              originalUrl={state.originalUrl!}
               processedUrl={state.processedUrl}
             />
           )}

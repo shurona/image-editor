@@ -5,3 +5,4 @@ opencv-python-headless==4.10.0.84
 numpy==2.2.1
 Pillow==11.1.0
 aiofiles==24.1.0
+easyocr==1.7.2

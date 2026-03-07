@@ -42,6 +42,15 @@ def generate_filename(extension: str = "jpg") -> str:
     return f"{uuid.uuid4().hex}.{extension}"
 
 
+def find_image(image_id: str) -> Path | None:
+    """Find an image by ID, searching uploads first then processed."""
+    for directory in (UPLOAD_DIR, PROCESSED_DIR):
+        matches = list(directory.glob(f"{image_id}.*"))
+        if matches:
+            return safe_path(directory, matches[0].name)
+    return None
+
+
 def read_image_from_path(path: Path) -> np.ndarray:
     """Read image file as BGR numpy array via Pillow."""
     import cv2
