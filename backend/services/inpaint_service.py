@@ -40,12 +40,11 @@ def _sample_edge_strips(
     if right_strip is None:
         right_strip = left_strip
 
-    # Estimate noise from border area
+    # Estimate noise from all available border regions
     border_pixels = []
-    if top_region is not None:
-        border_pixels.append(cv2.cvtColor(top_region, cv2.COLOR_BGR2GRAY).flatten())
-    if bottom_region is not None:
-        border_pixels.append(cv2.cvtColor(bottom_region, cv2.COLOR_BGR2GRAY).flatten())
+    for region in [top_region, bottom_region, left_region, right_region]:
+        if region is not None:
+            border_pixels.append(cv2.cvtColor(region, cv2.COLOR_BGR2GRAY).flatten())
     if border_pixels:
         noise_std = float(np.std(np.concatenate(border_pixels)))
     else:
