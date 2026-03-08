@@ -11,47 +11,41 @@ def _sample_edge_strips(
     Each strip is a 1D array of average BGR colors along that edge.
     """
     h, w = image.shape[:2]
-    roi_h = y2 - y
-    roi_w = x2 - x
 
-    # Top strip: horizontal band above selection
-    t_y1 = max(0, y - margin)
-    t_y2 = y
-    if t_y2 > t_y1:
-        top_strip = np.mean(image[t_y1:t_y2, x:x2].astype(np.float32), axis=0)
-    else:
-        top_strip = np.mean(image[y:y + 1, x:x2].astype(np.float32), axis=0)
+    # Sample available strips (None if at image edge)
+    t_y1, t_y2 = max(0, y - margin), y
+    top_region = image[t_y1:t_y2, x:x2] if t_y2 > t_y1 else None
+    top_strip = np.mean(top_region.astype(np.float32), axis=0) if top_region is not None else None
 
-    # Bottom strip: horizontal band below selection
-    b_y1 = y2
-    b_y2 = min(h, y2 + margin)
-    if b_y2 > b_y1:
-        bottom_strip = np.mean(image[b_y1:b_y2, x:x2].astype(np.float32), axis=0)
-    else:
-        bottom_strip = np.mean(image[y2 - 1:y2, x:x2].astype(np.float32), axis=0)
+    b_y1, b_y2 = y2, min(h, y2 + margin)
+    bottom_region = image[b_y1:b_y2, x:x2] if b_y2 > b_y1 else None
+    bottom_strip = np.mean(bottom_region.astype(np.float32), axis=0) if bottom_region is not None else None
 
-    # Left strip: vertical band left of selection
-    l_x1 = max(0, x - margin)
-    l_x2 = x
-    if l_x2 > l_x1:
-        left_strip = np.mean(image[y:y2, l_x1:l_x2].astype(np.float32), axis=1)
-    else:
-        left_strip = np.mean(image[y:y2, x:x + 1].astype(np.float32), axis=1)
+    l_x1, l_x2 = max(0, x - margin), x
+    left_region = image[y:y2, l_x1:l_x2] if l_x2 > l_x1 else None
+    left_strip = np.mean(left_region.astype(np.float32), axis=1) if left_region is not None else None
 
-    # Right strip: vertical band right of selection
-    r_x1 = x2
-    r_x2 = min(w, x2 + margin)
-    if r_x2 > r_x1:
-        right_strip = np.mean(image[y:y2, r_x1:r_x2].astype(np.float32), axis=1)
-    else:
-        right_strip = np.mean(image[y:y2, x2 - 1:x2].astype(np.float32), axis=1)
+    r_x1, r_x2 = x2, min(w, x2 + margin)
+    right_region = image[y:y2, r_x1:r_x2] if r_x2 > r_x1 else None
+    right_strip = np.mean(right_region.astype(np.float32), axis=1) if right_region is not None else None
+
+    # Fill missing strips with opposite side; fallback to gray if both missing
+    if top_strip is None:
+        top_strip = bottom_strip if bottom_strip is not None else np.full((x2 - x, 3), 128, dtype=np.float32)
+    if bottom_strip is None:
+        bottom_strip = top_strip
+
+    if left_strip is None:
+        left_strip = right_strip if right_strip is not None else np.full((y2 - y, 3), 128, dtype=np.float32)
+    if right_strip is None:
+        right_strip = left_strip
 
     # Estimate noise from border area
     border_pixels = []
-    if t_y2 > t_y1:
-        border_pixels.append(cv2.cvtColor(image[t_y1:t_y2, x:x2], cv2.COLOR_BGR2GRAY).flatten())
-    if b_y2 > b_y1:
-        border_pixels.append(cv2.cvtColor(image[b_y1:b_y2, x:x2], cv2.COLOR_BGR2GRAY).flatten())
+    if top_region is not None:
+        border_pixels.append(cv2.cvtColor(top_region, cv2.COLOR_BGR2GRAY).flatten())
+    if bottom_region is not None:
+        border_pixels.append(cv2.cvtColor(bottom_region, cv2.COLOR_BGR2GRAY).flatten())
     if border_pixels:
         noise_std = float(np.std(np.concatenate(border_pixels)))
     else:
